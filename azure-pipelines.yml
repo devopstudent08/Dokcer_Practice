@@ -1,0 +1,37 @@
+trigger: none
+
+pool: default
+
+stages:
+- stage: scan
+  displayName: Scanning Stage
+  jobs:
+  - job: scan
+    displayName: Scanning job
+    steps: 
+    - task: Npm@1
+      inputs:
+        command: 'install'
+        workingDir: '$(Build.SourcesDirectory)'
+
+    - task: Npm@1
+      inputs:
+        command: 'custom'
+        workingDir: '$(Build.SourcesDirectory)'
+        customCommand: 'npm run build'
+
+    - task: PublishPipelineArtifact@1
+      inputs:
+        targetPath: '$(Build.SourcesDirectory)'
+        artifact: 'dist'
+        publishLocation: 'pipeline'
+
+
+    - task: DownloadBuildArtifacts@1
+      inputs:
+        buildType: 'current'
+        downloadType: 'single'
+        downloadPath: '$(System.ArtifactsDirectory)/dist'
+
+
+    
